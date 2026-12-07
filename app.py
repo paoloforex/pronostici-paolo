@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="GOLDBET STYLE · Auto Picks", page_icon="⚽", layout="wide")
+st.set_page_config(page_title="pronostici Paolo", page_icon="⚽", layout="wide")
 
 # --- BLOCCO PASSWORD ---
 APP_PASSWORD = "1234"
@@ -12,7 +12,7 @@ if "autenticato" not in st.session_state:
     st.session_state.autenticato = False
 
 if not st.session_state.autenticato:
-    st.markdown("## 🔒 GOLDBET STYLE · Accesso")
+    st.markdown("## 🔒 pronostici Paolo · Accesso")
     pwd = st.text_input("Password", type="password")
     if st.button("Entra"):
         if pwd == APP_PASSWORD:
@@ -23,7 +23,7 @@ if not st.session_state.autenticato:
     st.stop()
 # --- FINE BLOCCO PASSWORD ---
 
-st.markdown("## ⚽ GOLDBET STYLE · Auto Picks")
+st.markdown("## ⚽ pronostici Paolo")
 st.caption("Calcolo automatico di probabilità, quote stimate e giocate caute. Nessuna quota da inserire a mano.")
 
 CSV_AUTO_PATH = Path("storico_partite_auto.csv")
@@ -172,6 +172,13 @@ PARAMETRI_CAMPIONATO = {
     "Ligue 1": {"base_h": 1.44, "base_a": 1.16, "draw_boost": 1.01, "aggio": 0.94},
 }
 
+TUTTI_CAMPIONATI = [
+    "Serie A", "Premier League", "La Liga", "Bundesliga", "Ligue 1",
+    "Serie B", "Champions League", "Europa League", "Conference League",
+    "Liga Portugal", "Eredivisie", "Brasileirão", "Primera División",
+    "MLS", "Saudi Pro League", "Altro Mondo",
+]
+
 
 def quota_auto(prob: float, aggio: float = 0.94) -> float:
     p_safe = float(np.clip(prob, 0.03, 0.97))
@@ -251,8 +258,26 @@ def analizza_match(m: dict, n_sim: int = 30000, n_last: int = 5):
     p_x2 = px_adj + p2_adj
     p_12 = p1_adj + p2_adj
 
-    po15 = float(np.mean((sim_h + sim_a) > 1.5))
-    pu35 = float(np.mean((sim_h + sim_a) < 3.5))
+    tot_gol = sim_h + sim_a
+    po15 = float(np.mean(tot_gol > 1.5))
+    po25 = float(np.mean(tot_gol > 2.5))
+    pu25 = float(np.mean(tot_gol < 2.5))
+    pu35 = float(np.mean(tot_gol < 3.5))
+
+    p_gg = float(np.mean((sim_h > 0) & (sim_a > 0)))
+    p_ng = 1.0 - p_gg
+
+    risultati_candidati = [
+        ("1-0", 1, 0), ("2-0", 2, 0), ("2-1", 2, 1), ("3-0", 3, 0), ("3-1", 3, 1),
+        ("0-0", 0, 0), ("1-1", 1, 1), ("2-2", 2, 2),
+        ("0-1", 0, 1), ("0-2", 0, 2), ("1-2", 1, 2), ("0-3", 0, 3), ("1-3", 1, 3),
+    ]
+    risultati_esatti = []
+    for label_re, gh, ga in risultati_candidati:
+        prob_re = float(np.mean((sim_h == gh) & (sim_a == ga))) * 100
+        risultati_esatti.append((label_re, prob_re))
+    risultati_esatti.sort(key=lambda item: item[1], reverse=True)
+    top_risultati_esatti = risultati_esatti[:5]
 
     mercati_cauti = {
         "1X": p_1x,
@@ -271,10 +296,71 @@ def analizza_match(m: dict, n_sim: int = 30000, n_last: int = 5):
         "qx_auto": quota_auto(px_adj, aggio),
         "q2_auto": quota_auto(p2_adj, aggio),
         "p_1x": p_1x, "p_x2": p_x2, "p_12": p_12,
-        "po15": po15, "pu35": pu35,
+        "po15": po15, "po25": po25, "pu25": pu25, "pu35": pu35,
+        "p_gg": p_gg, "p_ng": p_ng,
+        "top_risultati_esatti": top_risultati_esatti,
         "pick": pick, "prob": prob, "q_stimata": q_stimata,
     }
 
+
+def mostra_mercati_extra(dati: dict) -> None:
+    re_testo = " · ".join([f"**{sc}** ({pr:.1f}%)" for sc, pr in dati["top_risultati_esatti"]])
+    st.caption(
+        f"Over/Under -> Over 1.5: {dati['po15']*100:.1f}% · Over 2.5: {dati['po25']*100:.1f}% · "
+        f"Under 2.5: {dati['pu25']*100:.1f}% · Under 3.5: {dati['pu35']*100:.1f}%"
+    )
+    st.caption(f"Gol / No Gol -> Gol (GG): {dati['p_gg']*100:.1f}% · No Gol (NG): {dati['p_ng']*100:.1f}%")
+    st.caption(f"Risultati esatti top -> {re_testo}")
+
+
+st.markdown("### 🔎 Cerca qualsiasi partita del mondo")
+rc1, rc2, rc3, rc4 = st.columns([2, 2, 2, 1.5])
+with rc1:
+    cerca_casa = st.text_input("Squadra Casa (qualsiasi squadra)", placeholder="Es. Flamengo, Porto, Boca...", key="c_casa")
+with rc2:
+    cerca_trasf = st.text_input("Squadra Trasferta (qualsiasi squadra)", placeholder="Es. River, Ajax, Al Hilal...", key="c_trasf")
+with rc3:
+    cerca_lega = st.selectbox("Campionato / Mondo", TUTTI_CAMPIONATI, key="c_lega")
+with rc4:
+    cerca_data = st.text_input("Data", value="2026-12-13", key="c_data")
+
+if cerca_casa.strip() and cerca_trasf.strip():
+    match_ricerca = {
+        "id": 999999,
+        "league": cerca_lega,
+        "date": cerca_data.strip() or "2026-12-13",
+        "home": cerca_casa.strip(),
+        "away": cerca_trasf.strip(),
+        "esito_reale": "",
+    }
+    res_ricerca = analizza_match(match_ricerca, n_sim=n_simulazioni, n_last=n_ultime)
+    with st.container(border=True):
+        st.markdown(f"#### ⚡ Pronostico istantaneo: {match_ricerca['home']} vs {match_ricerca['away']} ({match_ricerca['league']})")
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Giocata", res_ricerca["pick"], f"{res_ricerca['prob']*100:.1f}%")
+        m2.metric("Quota Auto", f"{res_ricerca['q_stimata']:.2f}", "Calcolata dal modello")
+        m3.metric("1X / X2", f"{res_ricerca['p_1x']*100:.1f}% / {res_ricerca['p_x2']*100:.1f}%", f"12: {res_ricerca['p_12']*100:.1f}%")
+        m4.metric("Over 1.5 / Under 3.5", f"{res_ricerca['po15']*100:.1f}% / {res_ricerca['pu35']*100:.1f}%", f"xG {res_ricerca['lam_h']:.2f}-{res_ricerca['lam_a']:.2f}")
+        st.caption(
+            f"Quote stimate 1X2 -> 1: {res_ricerca['q1_auto']:.2f} ({res_ricerca['p1']*100:.1f}%) · "
+            f"X: {res_ricerca['qx_auto']:.2f} ({res_ricerca['px']*100:.1f}%) · "
+            f"2: {res_ricerca['q2_auto']:.2f} ({res_ricerca['p2']*100:.1f}%)"
+        )
+        mostra_mercati_extra(res_ricerca)
+        if st.button("📌 Aggiungi questa partita alla lista sotto", key="btn_add_ricerca"):
+            nid = max([x["id"] for x in st.session_state.matches], default=0) + 1
+            st.session_state.matches.append({
+                "id": nid,
+                "league": match_ricerca["league"],
+                "date": match_ricerca["date"],
+                "home": match_ricerca["home"],
+                "away": match_ricerca["away"],
+                "esito_reale": "",
+            })
+            st.session_state.sel_id = nid
+            st.rerun()
+
+filtro_testo = st.text_input("Filtra lista partite per squadra o lega", placeholder="Scrivi nome squadra o campionato...", key="filtro_txt").strip().lower()
 
 c1, c2 = st.columns([2.5, 1.5])
 with c1:
@@ -287,7 +373,16 @@ with c2:
     soglia_target = st.slider("Soglia minima (%)", 50, 95, 75, 5)
     solo_soglia = st.checkbox("Solo >= soglia", value=False)
 
-partite_lega = [m for m in st.session_state.matches if lega_attiva == "Tutti" or m["league"] == lega_attiva]
+partite_lega = [
+    m for m in st.session_state.matches
+    if (lega_attiva == "Tutti" or m["league"] == lega_attiva)
+    and (
+        not filtro_testo
+        or filtro_testo in m["home"].lower()
+        or filtro_testo in m["away"].lower()
+        or filtro_testo in m["league"].lower()
+    )
+]
 
 st.divider()
 st.markdown("### Tutte le partite (calcolo automatico)")
@@ -344,6 +439,7 @@ else:
             f"X: {r_sel['qx_auto']:.2f} ({r_sel['px']*100:.1f}%) · "
             f"2: {r_sel['q2_auto']:.2f} ({r_sel['p2']*100:.1f}%)"
         )
+        mostra_mercati_extra(r_sel)
 
         opz = ["", "1", "X", "2"]
         idx_e = opz.index(m_sel.get("esito_reale", "")) if m_sel.get("esito_reale", "") in opz else 0
@@ -357,7 +453,7 @@ else:
 with st.expander("➕ Aggiungi partita (solo squadre e data, quote automatiche)"):
     a1, a2, a3 = st.columns(3)
     with a1:
-        n_lega = st.selectbox("Campionato", ["Serie A", "Premier League", "La Liga", "Bundesliga", "Ligue 1"], key="nl")
+        n_lega = st.selectbox("Campionato", TUTTI_CAMPIONATI, key="nl")
     with a2:
         n_casa = st.text_input("Casa", value="Lazio", key="nc")
     with a3:
