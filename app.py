@@ -33,63 +33,6 @@ st.markdown(
         font-size: 0.92rem;
         margin-top: 4px;
     }
-    .market-card {
-        background: #ffffff;
-        border: 1px solid #cbd5e1;
-        border-radius: 12px;
-        padding: 14px 16px;
-        margin-bottom: 12px;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-    }
-    .market-label {
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.6px;
-        color: #374151;
-        font-weight: 800;
-        margin-bottom: 10px;
-    }
-    .pill-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-    .odd-pill {
-        background: #f8fafc;
-        border: 1px solid #cbd5e1;
-        border-radius: 10px;
-        padding: 8px 12px;
-        min-width: 88px;
-        text-align: center;
-    }
-    .odd-pill-top {
-        background: #dcfce7;
-        border: 2px solid #16a34a;
-        border-radius: 10px;
-        padding: 8px 12px;
-        min-width: 88px;
-        text-align: center;
-    }
-    .odd-name {
-        display: block;
-        font-size: 0.78rem;
-        color: #334155;
-        font-weight: 700;
-    }
-    .odd-val {
-        display: block;
-        font-size: 1rem;
-        color: #0f172a;
-        font-weight: 800;
-        margin-top: 2px;
-    }
-    .odd-val-top {
-        display: block;
-        font-size: 1rem;
-        color: #15803d;
-        font-weight: 900;
-        margin-top: 2px;
-    }
     div[data-testid="stMetric"] {
         background-color: #ffffff;
         border: 1px solid #cbd5e1;
@@ -127,7 +70,7 @@ st.markdown(
     """
     <div class="book-banner">
         <div class="book-title">⚽ pronostici Paolo</div>
-        <div class="book-sub">Tutte le partite spuntano già in vista: clicca una partita per vedere 1/X/2, 1X/12/X2, Over/Under, Gol/No Gol e Risultati Esatti.</div>
+        <div class="book-sub">Un solo pronostico per partita: il più affidabile calcolato dal modello, senza confusione.</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -273,6 +216,13 @@ TORNATE_VARIATE = [
         {"id": 307, "league": "Eredivisie", "date": "2026-12-27", "home": "Ajax", "away": "PSV", "esito_reale": ""},
         {"id": 308, "league": "Primera División", "date": "2026-12-27", "home": "Boca Juniors", "away": "River Plate", "esito_reale": ""},
     ],
+]
+
+TUTTI_CAMPIONATI = [
+    "Serie A", "Premier League", "La Liga", "Bundesliga", "Ligue 1",
+    "Serie B", "Champions League", "Europa League", "Conference League",
+    "Liga Portugal", "Eredivisie", "Brasileirão", "Primera División",
+    "MLS", "Saudi Pro League", "Altro Mondo",
 ]
 
 
@@ -423,7 +373,7 @@ if "tornata_idx" not in st.session_state:
 
 if "matches" not in st.session_state:
     st.session_state.matches = [dict(x) for x in TORNATE_VARIATE[0]]
-    st.session_state.stato_feed = "Tutte le partite spuntano già in vista (premi Oggi/Domani per live o Nuova tornata)"
+    st.session_state.stato_feed = "Tutte le partite subito visibili con il pronostico più affidabile"
 
 PARAMETRI_CAMPIONATO = {
     "Serie A": {"base_h": 1.38, "base_a": 1.12, "draw_boost": 1.05, "aggio": 0.94},
@@ -443,13 +393,6 @@ PARAMETRI_CAMPIONATO = {
     "Saudi Pro League": {"base_h": 1.60, "base_a": 1.26, "draw_boost": 0.94, "aggio": 0.94},
     "Altro Mondo": {"base_h": 1.42, "base_a": 1.15, "draw_boost": 1.00, "aggio": 0.94},
 }
-
-TUTTI_CAMPIONATI = [
-    "Serie A", "Premier League", "La Liga", "Bundesliga", "Ligue 1",
-    "Serie B", "Champions League", "Europa League", "Conference League",
-    "Liga Portugal", "Eredivisie", "Brasileirão", "Primera División",
-    "MLS", "Saudi Pro League", "Altro Mondo",
-]
 
 
 def quota_auto(prob: float, aggio: float = 0.94) -> float:
@@ -528,28 +471,10 @@ def analizza_match(m: dict, n_sim: int = 30000, n_last: int = 5):
 
     p_1x = p1_adj + px_adj
     p_x2 = px_adj + p2_adj
-    p_12 = p1_adj + p2_adj
 
     tot_gol = sim_h + sim_a
     po15 = float(np.mean(tot_gol > 1.5))
-    po25 = float(np.mean(tot_gol > 2.5))
-    pu25 = float(np.mean(tot_gol < 2.5))
     pu35 = float(np.mean(tot_gol < 3.5))
-
-    p_gg = float(np.mean((sim_h > 0) & (sim_a > 0)))
-    p_ng = 1.0 - p_gg
-
-    risultati_candidati = [
-        ("1-0", 1, 0), ("2-0", 2, 0), ("2-1", 2, 1), ("3-0", 3, 0), ("3-1", 3, 1),
-        ("0-0", 0, 0), ("1-1", 1, 1), ("2-2", 2, 2),
-        ("0-1", 0, 1), ("0-2", 0, 2), ("1-2", 1, 2), ("0-3", 0, 3), ("1-3", 1, 3),
-    ]
-    risultati_esatti = []
-    for label_re, gh, ga in risultati_candidati:
-        prob_re = float(np.mean((sim_h == gh) & (sim_a == ga))) * 100
-        risultati_esatti.append((label_re, prob_re))
-    risultati_esatti.sort(key=lambda item: item[1], reverse=True)
-    top_risultati_esatti = risultati_esatti[:5]
 
     mercati_cauti = {
         "1X": p_1x,
@@ -562,88 +487,10 @@ def analizza_match(m: dict, n_sim: int = 30000, n_last: int = 5):
     q_stimata = quota_auto(prob, aggio=aggio)
 
     return {
-        "lam_h": lam_h, "lam_a": lam_a,
-        "p1": p1_adj, "px": px_adj, "p2": p2_adj,
-        "q1_auto": quota_auto(p1_adj, aggio),
-        "qx_auto": quota_auto(px_adj, aggio),
-        "q2_auto": quota_auto(p2_adj, aggio),
-        "p_1x": p_1x, "p_x2": p_x2, "p_12": p_12,
-        "q_1x": quota_auto(p_1x, aggio),
-        "q_x2": quota_auto(p_x2, aggio),
-        "q_12": quota_auto(p_12, aggio),
-        "po15": po15, "po25": po25, "pu25": pu25, "pu35": pu35,
-        "p_gg": p_gg, "p_ng": p_ng,
-        "top_risultati_esatti": top_risultati_esatti,
-        "pick": pick, "prob": prob, "q_stimata": q_stimata,
+        "pick": pick,
+        "prob": prob,
+        "q_stimata": q_stimata,
     }
-
-
-def _render_pills(items: list[tuple[str, str]], highlight_idx: int = 0) -> str:
-    pills = []
-    for idx, (label, val) in enumerate(items):
-        is_top = idx == highlight_idx
-        box_cls = "odd-pill-top" if is_top else "odd-pill"
-        val_cls = "odd-val-top" if is_top else "odd-val"
-        pills.append(
-            f'<div class="{box_cls}"><span class="odd-name">{label}</span><span class="{val_cls}">{val}</span></div>'
-        )
-    return f'<div class="pill-row">{"".join(pills)}</div>'
-
-
-def mostra_mercati_extra(dati: dict) -> None:
-    uno_due_items = [
-        ("1 (Casa)", f"{dati['p1']*100:.1f}% · @{dati['q1_auto']:.2f}"),
-        ("X (Pareggio)", f"{dati['px']*100:.1f}% · @{dati['qx_auto']:.2f}"),
-        ("2 (Trasferta)", f"{dati['p2']*100:.1f}% · @{dati['q2_auto']:.2f}"),
-    ]
-    dc_items = [
-        ("1X", f"{dati['p_1x']*100:.1f}% · @{dati['q_1x']:.2f}"),
-        ("12", f"{dati['p_12']*100:.1f}% · @{dati['q_12']:.2f}"),
-        ("X2", f"{dati['p_x2']*100:.1f}% · @{dati['q_x2']:.2f}"),
-    ]
-    ou_items = [
-        ("Over 1.5", f"{dati['po15']*100:.1f}%"),
-        ("Over 2.5", f"{dati['po25']*100:.1f}%"),
-        ("Under 2.5", f"{dati['pu25']*100:.1f}%"),
-        ("Under 3.5", f"{dati['pu35']*100:.1f}%"),
-    ]
-    gg_items = [
-        ("Gol (GG)", f"{dati['p_gg']*100:.1f}%"),
-        ("No Gol (NG)", f"{dati['p_ng']*100:.1f}%"),
-    ]
-    re_items = [(sc, f"{pr:.1f}%") for sc, pr in dati["top_risultati_esatti"]]
-
-    best_12 = 0 if dati["p1"] >= dati["p2"] else 2
-    best_dc = int(np.argmax([dati["p_1x"], dati["p_12"], dati["p_x2"]]))
-
-    col_12, col_dc = st.columns(2)
-    with col_12:
-        st.markdown(
-            f'<div class="market-card"><div class="market-label">⚡ 1 / X / 2 (1 o 2)</div>{_render_pills(uno_due_items, highlight_idx=best_12)}</div>',
-            unsafe_allow_html=True,
-        )
-    with col_dc:
-        st.markdown(
-            f'<div class="market-card"><div class="market-label">🛡️ Doppia Chance (1X / 12 / X2)</div>{_render_pills(dc_items, highlight_idx=best_dc)}</div>',
-            unsafe_allow_html=True,
-        )
-
-    col_ou, col_gg = st.columns([1.4, 1])
-    with col_ou:
-        st.markdown(
-            f'<div class="market-card"><div class="market-label">📊 Over / Under</div>{_render_pills(ou_items, highlight_idx=-1)}</div>',
-            unsafe_allow_html=True,
-        )
-    with col_gg:
-        best_gg = 0 if dati["p_gg"] >= dati["p_ng"] else 1
-        st.markdown(
-            f'<div class="market-card"><div class="market-label">🎯 Gol / No Gol</div>{_render_pills(gg_items, highlight_idx=best_gg)}</div>',
-            unsafe_allow_html=True,
-        )
-    st.markdown(
-        f'<div class="market-card"><div class="market-label">🏆 Risultati Esatti (Top 5)</div>{_render_pills(re_items, highlight_idx=0)}</div>',
-        unsafe_allow_html=True,
-    )
 
 
 st.caption(f"Stato: {st.session_state.get('stato_feed', '')}")
@@ -686,24 +533,18 @@ for m in st.session_state.matches:
     if solo_soglia and not ok:
         continue
     visibili.append((m, r))
-    top_re = f"{r['top_risultati_esatti'][0][0]} ({r['top_risultati_esatti'][0][1]:.1f}%)"
     righe.append({
         "Data": m["date"],
         "Lega": m["league"],
         "Partita": f"{m['home']} - {m['away']}",
-        "Giocata": r["pick"],
-        "Prob.": f"{prob_pct:.1f}%",
-        "1 / 2": f"{r['p1']*100:.0f}% / {r['p2']*100:.0f}%",
-        "Over 2.5": f"{r['po25']*100:.1f}%",
-        "Gol (GG)": f"{r['p_gg']*100:.1f}%",
-        "Top RE": top_re,
+        "Pronostico": r["pick"],
+        "Affidabilità": f"{prob_pct:.1f}%",
         "Quota Auto": f"{r['q_stimata']:.2f}",
-        "xG": f"{r['lam_h']:.2f} - {r['lam_a']:.2f}",
         "Stato": "✅ OK" if ok else "⚠️ Bassa",
     })
 
 st.divider()
-st.markdown("### 📋 Tutte le partite (clicca una partita qui sotto per aprire tutti i mercati)")
+st.markdown("### 📋 Tutte le partite (un solo pronostico per gara)")
 
 if not visibili:
     st.warning("Nessuna partita sopra soglia: togli la spunta o abbassa la soglia.")
@@ -726,18 +567,10 @@ else:
     st.divider()
     with st.container(border=True):
         st.markdown(f"### 🏟️ {m_sel['home']} vs {m_sel['away']} · {m_sel['league']} ({m_sel['date']})")
-        k1, k2, k3, k4 = st.columns(4)
-        k1.metric("Giocata", r_sel["pick"], f"{r_sel['prob']*100:.1f}%")
-        k2.metric("Quota Auto", f"{r_sel['q_stimata']:.2f}", "Calcolata dal modello")
-        k3.metric("1 / 2", f"{r_sel['p1']*100:.1f}% / {r_sel['p2']*100:.1f}%", f"X: {r_sel['px']*100:.1f}%")
-        k4.metric("Over 1.5 / Under 3.5", f"{r_sel['po15']*100:.1f}% / {r_sel['pu35']*100:.1f}%", f"xG {r_sel['lam_h']:.2f}-{r_sel['lam_a']:.2f}")
-
-        st.caption(
-            f"Quote stimate 1X2 -> 1: {r_sel['q1_auto']:.2f} ({r_sel['p1']*100:.1f}%) · "
-            f"X: {r_sel['qx_auto']:.2f} ({r_sel['px']*100:.1f}%) · "
-            f"2: {r_sel['q2_auto']:.2f} ({r_sel['p2']*100:.1f}%)"
-        )
-        mostra_mercati_extra(r_sel)
+        k1, k2, k3 = st.columns(3)
+        k1.metric("Pronostico", r_sel["pick"], f"{r_sel['prob']*100:.1f}%")
+        k2.metric("Quota Auto", f"{r_sel['q_stimata']:.2f}", "Stima del modello")
+        k3.metric("Stato soglia", "✅ Sopra soglia" if r_sel["prob"] * 100 >= soglia_target else "⚠️ Sotto soglia")
 
         opz = ["", "1", "X", "2"]
         idx_e = opz.index(m_sel.get("esito_reale", "")) if m_sel.get("esito_reale", "") in opz else 0
