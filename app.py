@@ -146,7 +146,7 @@ def salva_esito_nel_csv(match: dict, esito: str) -> None:
 with st.sidebar:
     st.header("⚙️ Motore")
     n_ultime = st.slider("Ultime gare", 3, 10, 5)
-    n_simulazioni = st.select_slider("Simulazioni", options=[10000, 25000, 50000], value=30000)
+    n_simulazioni = st.select_slider("Simulazioni", options=[10000, 25000, 30000, 50000], value=30000)
 
 df_storico = carica_csv_automatico()
 st.sidebar.success(f"CSV automatico attivo: {len(df_storico)} partite")
