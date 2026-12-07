@@ -1,10 +1,104 @@
 import io
+from datetime import datetime, timedelta
 from pathlib import Path
 import numpy as np
 import pandas as pd
+import requests
 import streamlit as st
 
 st.set_page_config(page_title="pronostici Paolo", page_icon="⚽", layout="wide")
+
+st.markdown(
+    """
+    <style>
+    .stApp {
+        background: linear-gradient(180deg, #09130f 0%, #0b0e14 48%, #07090d 100%);
+        color: #f3f6f9;
+    }
+    .book-banner {
+        background: linear-gradient(90deg, #0b3b24 0%, #12241b 55%, #1d1909 100%);
+        border: 1px solid rgba(34, 197, 94, 0.35);
+        border-left: 5px solid #22c55e;
+        border-radius: 12px;
+        padding: 14px 18px;
+        margin-bottom: 14px;
+    }
+    .book-title {
+        font-size: 1.55rem;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        color: #ffffff;
+        margin: 0;
+    }
+    .book-sub {
+        color: #b7c4be;
+        font-size: 0.9rem;
+        margin-top: 4px;
+    }
+    .market-card {
+        background: #121722;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+    }
+    .market-label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        color: #9aa7b8;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .odd-pill {
+        background: #1a2232;
+        border: 1px solid rgba(250, 204, 21, 0.28);
+        border-radius: 8px;
+        padding: 6px 10px;
+        min-width: 78px;
+        text-align: center;
+    }
+    .odd-pill-top {
+        background: rgba(34, 197, 94, 0.14);
+        border: 1px solid rgba(34, 197, 94, 0.55);
+        border-radius: 8px;
+        padding: 6px 10px;
+        min-width: 78px;
+        text-align: center;
+    }
+    .odd-name {
+        display: block;
+        font-size: 0.76rem;
+        color: #cbd5e1;
+        font-weight: 600;
+    }
+    .odd-val {
+        display: block;
+        font-size: 0.95rem;
+        color: #facc15;
+        font-weight: 800;
+    }
+    .odd-val-top {
+        display: block;
+        font-size: 0.95rem;
+        color: #4ade80;
+        font-weight: 800;
+    }
+    div[data-testid="stMetric"] {
+        background-color: #121722;
+        border: 1px solid rgba(34, 197, 94, 0.25);
+        border-radius: 12px;
+        padding: 12px 14px;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 # --- BLOCCO PASSWORD ---
 APP_PASSWORD = "1234"
@@ -23,8 +117,15 @@ if not st.session_state.autenticato:
     st.stop()
 # --- FINE BLOCCO PASSWORD ---
 
-st.markdown("## ⚽ pronostici Paolo")
-st.caption("Calcolo automatico di probabilità, quote stimate e giocate caute. Nessuna quota da inserire a mano.")
+st.markdown(
+    """
+    <div class="book-banner">
+        <div class="book-title">⚽ pronostici Paolo</div>
+        <div class="book-sub">Calcolo automatico di probabilità, quote stimate e giocate caute. Nessuna quota da inserire a mano.</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 CSV_AUTO_PATH = Path("storico_partite_auto.csv")
 
@@ -82,7 +183,145 @@ STORICO_CSV_ESTESO = """date,league,home,away,home_goals,away_goals,home_xg,away
 2026-10-06,Ligue 1,PSG,Nizza,1,1,1.8,1.1
 2026-10-25,Ligue 1,PSG,Marsiglia,3,0,2.7,0.7
 2026-11-09,Ligue 1,Lille,PSG,1,3,1.1,2.4
+2026-11-14,Champions League,Real Madrid,Inter,2,1,2.1,1.3
+2026-11-15,Champions League,Bayern Monaco,Arsenal,3,1,2.6,1.1
+2026-11-16,Europa League,Porto,Lazio,1,1,1.4,1.2
+2026-11-17,Serie B,Palermo,Bari,2,0,1.8,0.7
+2026-11-18,Eredivisie,Ajax,PSV,2,2,2.1,2.0
+2026-11-19,Brasileirão,Flamengo,Palmeiras,2,1,2.2,1.2
+2026-11-20,Primera División,Boca Juniors,River Plate,1,0,1.5,0.9
+2026-11-21,Saudi Pro League,Al Hilal,Al Nassr,3,1,2.8,1.2
+2026-11-22,Serie A,Lazio,Milan,1,2,1.3,1.8
+2026-11-23,Premier League,Liverpool,Man City,2,1,2.2,1.5
+2026-11-24,La Liga,Barcellona,Atletico Madrid,3,1,2.5,1.0
+2026-11-25,Bundesliga,Bayer Leverkusen,Union Berlino,2,0,2.3,0.6
+2026-11-26,Ligue 1,Marsiglia,Lille,1,1,1.4,1.3
+2026-11-27,Champions League,PSV,Juventus,1,2,1.2,1.9
+2026-11-28,Liga Portugal,Benfica,Sporting CP,2,2,1.9,1.8
+2026-11-29,MLS,Inter Miami,LAFC,2,1,2.0,1.4
+2026-11-30,Serie A,Fiorentina,Inter,1,2,1.2,1.9
+2026-12-01,Serie A,Genoa,Juventus,0,2,0.5,1.8
+2026-12-02,Premier League,Brentford,Arsenal,1,2,1.0,1.9
+2026-12-03,La Liga,Valencia,Real Madrid,0,3,0.4,2.4
+2026-12-04,Bundesliga,Wolfsburg,Lille,1,1,1.3,1.2
+2026-12-05,Ligue 1,Nizza,PSG,0,2,0.6,2.1
+2026-12-06,Serie B,Bari,Palermo,1,1,1.1,1.2
+2026-12-06,Brasileirão,Palmeiras,Flamengo,2,0,2.0,0.8
 """
+
+STORICO_EXTRA_ESEMPIO = """date,league,home,away,home_goals,away_goals,home_xg,away_xg
+2026-11-14,Champions League,Real Madrid,Inter,2,1,2.1,1.3
+2026-11-15,Champions League,Bayern Monaco,Arsenal,3,1,2.6,1.1
+2026-11-16,Europa League,Porto,Lazio,1,1,1.4,1.2
+2026-11-17,Serie B,Palermo,Bari,2,0,1.8,0.7
+2026-11-18,Eredivisie,Ajax,PSV,2,2,2.1,2.0
+2026-11-19,Brasileirão,Flamengo,Palmeiras,2,1,2.2,1.2
+2026-11-20,Primera División,Boca Juniors,River Plate,1,0,1.5,0.9
+2026-11-21,Saudi Pro League,Al Hilal,Al Nassr,3,1,2.8,1.2
+2026-11-22,Serie A,Lazio,Milan,1,2,1.3,1.8
+2026-11-23,Premier League,Liverpool,Man City,2,1,2.2,1.5
+2026-11-24,La Liga,Barcellona,Atletico Madrid,3,1,2.5,1.0
+2026-11-25,Bundesliga,Bayer Leverkusen,Union Berlino,2,0,2.3,0.6
+2026-11-26,Ligue 1,Marsiglia,Lille,1,1,1.4,1.3
+2026-11-27,Champions League,PSV,Juventus,1,2,1.2,1.9
+2026-11-28,Liga Portugal,Benfica,Sporting CP,2,2,1.9,1.8
+2026-11-29,MLS,Inter Miami,LAFC,2,1,2.0,1.4
+2026-11-30,Serie A,Fiorentina,Inter,1,2,1.2,1.9
+2026-12-01,Serie A,Genoa,Juventus,0,2,0.5,1.8
+2026-12-02,Premier League,Brentford,Arsenal,1,2,1.0,1.9
+2026-12-03,La Liga,Valencia,Real Madrid,0,3,0.4,2.4
+2026-12-04,Bundesliga,Wolfsburg,Lille,1,1,1.3,1.2
+2026-12-05,Ligue 1,Nizza,PSG,0,2,0.6,2.1
+2026-12-06,Serie B,Bari,Palermo,1,1,1.1,1.2
+2026-12-06,Brasileirão,Palmeiras,Flamengo,2,0,2.0,0.8
+"""
+
+TORNATE_VARIATE = [
+    [
+        {"id": 101, "league": "Serie A", "date": "2026-12-12", "home": "Napoli", "away": "Atalanta", "esito_reale": ""},
+        {"id": 102, "league": "Serie A", "date": "2026-12-13", "home": "Lazio", "away": "Inter", "esito_reale": ""},
+        {"id": 103, "league": "Premier League", "date": "2026-12-12", "home": "Chelsea", "away": "Liverpool", "esito_reale": ""},
+        {"id": 104, "league": "Premier League", "date": "2026-12-13", "home": "Wolves", "away": "Arsenal", "esito_reale": ""},
+        {"id": 105, "league": "La Liga", "date": "2026-12-13", "home": "Atletico Madrid", "away": "Siviglia", "esito_reale": ""},
+        {"id": 106, "league": "Bundesliga", "date": "2026-12-13", "home": "Bayer Leverkusen", "away": "Bayern Monaco", "esito_reale": ""},
+    ],
+    [
+        {"id": 201, "league": "Serie A", "date": "2026-12-19", "home": "Juventus", "away": "Milan", "esito_reale": ""},
+        {"id": 202, "league": "Serie A", "date": "2026-12-20", "home": "Fiorentina", "away": "Napoli", "esito_reale": ""},
+        {"id": 203, "league": "Premier League", "date": "2026-12-19", "home": "Man City", "away": "Liverpool", "esito_reale": ""},
+        {"id": 204, "league": "La Liga", "date": "2026-12-20", "home": "Barcellona", "away": "Real Madrid", "esito_reale": ""},
+        {"id": 205, "league": "Bundesliga", "date": "2026-12-19", "home": "Wolfsburg", "away": "Bayern Monaco", "esito_reale": ""},
+        {"id": 206, "league": "Ligue 1", "date": "2026-12-20", "home": "PSG", "away": "Marsiglia", "esito_reale": ""},
+    ],
+    [
+        {"id": 301, "league": "Serie A", "date": "2026-12-26", "home": "Inter", "away": "Atalanta", "esito_reale": ""},
+        {"id": 302, "league": "Serie A", "date": "2026-12-27", "home": "Torino", "away": "Juventus", "esito_reale": ""},
+        {"id": 303, "league": "Premier League", "date": "2026-12-26", "home": "Arsenal", "away": "Chelsea", "esito_reale": ""},
+        {"id": 304, "league": "La Liga", "date": "2026-12-27", "home": "Valencia", "away": "Atletico Madrid", "esito_reale": ""},
+        {"id": 305, "league": "Bundesliga", "date": "2026-12-27", "home": "Union Berlino", "away": "Bayer Leverkusen", "esito_reale": ""},
+        {"id": 306, "league": "Ligue 1", "date": "2026-12-27", "home": "Lille", "away": "Nizza", "esito_reale": ""},
+    ],
+]
+
+
+@st.cache_data(ttl=900)
+def scarica_partite_mondo_live(date_str: str, api_football_key: str = "") -> tuple[list[dict], str]:
+    partite = []
+    if api_football_key.strip():
+        try:
+            resp = requests.get(
+                "https://v3.football.api-sports.io/fixtures",
+                params={"date": date_str},
+                headers={"x-apisports-key": api_football_key.strip()},
+                timeout=12,
+            )
+            if resp.status_code == 200:
+                data = resp.json().get("response", [])
+                for idx, item in enumerate(data, start=1):
+                    teams = item.get("teams", {})
+                    league = item.get("league", {})
+                    home = teams.get("home", {}).get("name")
+                    away = teams.get("away", {}).get("name")
+                    if home and away:
+                        partite.append({
+                            "id": 10000 + idx,
+                            "league": league.get("name") or "Altro Mondo",
+                            "date": date_str,
+                            "home": home,
+                            "away": away,
+                            "esito_reale": "",
+                        })
+                if partite:
+                    return partite, f"Live API-Football ({date_str}): {len(partite)} partite"
+        except Exception:
+            pass
+
+    try:
+        resp_tsdb = requests.get(
+            "https://www.thesportsdb.com/api/v1/json/3/eventsday.php",
+            params={"d": date_str, "s": "Soccer"},
+            timeout=10,
+        )
+        if resp_tsdb.status_code == 200:
+            events = resp_tsdb.json().get("events") or []
+            for idx, ev in enumerate(events, start=1):
+                home = ev.get("strHomeTeam")
+                away = ev.get("strAwayTeam")
+                if home and away:
+                    partite.append({
+                        "id": 20000 + idx,
+                        "league": ev.get("strLeague") or "Altro Mondo",
+                        "date": ev.get("dateEvent") or date_str,
+                        "home": home,
+                        "away": away,
+                        "esito_reale": "",
+                    })
+            if partite:
+                return partite, f"Feed pubblico ({date_str}): {len(partite)} partite"
+    except Exception:
+        pass
+
+    return [], f"Nessun feed live disponibile per {date_str}"
 
 
 def carica_csv_automatico() -> pd.DataFrame:
@@ -102,6 +341,15 @@ def carica_csv_automatico() -> pd.DataFrame:
     if "away_xg" not in df.columns:
         df["away_xg"] = df["away_goals"].astype(float)
     return df
+
+
+def aggiungi_storico_esempio_nel_csv() -> None:
+    df_curr = carica_csv_automatico()
+    df_extra = pd.read_csv(io.StringIO(STORICO_EXTRA_ESEMPIO))
+    df_unito = pd.concat([df_curr, df_extra], ignore_index=True).drop_duplicates(
+        subset=["date", "league", "home", "away"], keep="last"
+    )
+    df_unito.to_csv(CSV_AUTO_PATH, index=False)
 
 
 def salva_esito_nel_csv(match: dict, esito: str) -> None:
@@ -147,6 +395,10 @@ with st.sidebar:
     st.header("⚙️ Motore")
     n_ultime = st.slider("Ultime gare", 3, 10, 5)
     n_simulazioni = st.select_slider("Simulazioni", options=[10000, 25000, 30000, 50000], value=30000)
+    api_key_input = st.text_input("Chiave API-Football (opzionale)", type="password", key="api_key_fb")
+    if st.button("➕ Carica storico extra esempio", use_container_width=True, key="btn_storico_extra"):
+        aggiungi_storico_esempio_nel_csv()
+        st.rerun()
 
 df_storico = carica_csv_automatico()
 st.sidebar.success(f"CSV automatico attivo: {len(df_storico)} partite")
@@ -154,15 +406,14 @@ st.sidebar.success(f"CSV automatico attivo: {len(df_storico)} partite")
 df_storico["date"] = pd.to_datetime(df_storico["date"], errors="coerce")
 df_storico = df_storico.dropna(subset=["date"]).sort_values("date").reset_index(drop=True)
 
+if "tornata_idx" not in st.session_state:
+    st.session_state.tornata_idx = 0
+
 if "matches" not in st.session_state:
-    st.session_state.matches = [
-        {"id": 1, "league": "Serie A", "date": "2026-12-12", "home": "Milan", "away": "Parma", "esito_reale": ""},
-        {"id": 2, "league": "Serie A", "date": "2026-12-12", "home": "Inter", "away": "Napoli", "esito_reale": ""},
-        {"id": 3, "league": "Serie A", "date": "2026-12-13", "home": "Atalanta", "away": "Juventus", "esito_reale": ""},
-        {"id": 4, "league": "Premier League", "date": "2026-12-12", "home": "Arsenal", "away": "Man City", "esito_reale": ""},
-        {"id": 5, "league": "Premier League", "date": "2026-12-13", "home": "Liverpool", "away": "Chelsea", "esito_reale": ""},
-        {"id": 6, "league": "La Liga", "date": "2026-12-13", "home": "Real Madrid", "away": "Barcellona", "esito_reale": ""},
-    ]
+    oggi_str = datetime.now().strftime("%Y-%m-%d")
+    live_init, stato_init = scarica_partite_mondo_live(oggi_str, api_key_input)
+    st.session_state.matches = live_init if live_init else [dict(x) for x in TORNATE_VARIATE[0]]
+    st.session_state.stato_feed = stato_init if live_init else "Tornate interne attive (puoi scaricare Oggi/Domani)"
 
 PARAMETRI_CAMPIONATO = {
     "Serie A": {"base_h": 1.38, "base_a": 1.12, "draw_boost": 1.05, "aggio": 0.94},
@@ -170,6 +421,17 @@ PARAMETRI_CAMPIONATO = {
     "La Liga": {"base_h": 1.45, "base_a": 1.15, "draw_boost": 1.00, "aggio": 0.94},
     "Bundesliga": {"base_h": 1.62, "base_a": 1.30, "draw_boost": 0.94, "aggio": 0.94},
     "Ligue 1": {"base_h": 1.44, "base_a": 1.16, "draw_boost": 1.01, "aggio": 0.94},
+    "Serie B": {"base_h": 1.32, "base_a": 1.05, "draw_boost": 1.08, "aggio": 0.94},
+    "Champions League": {"base_h": 1.54, "base_a": 1.24, "draw_boost": 0.97, "aggio": 0.94},
+    "Europa League": {"base_h": 1.48, "base_a": 1.18, "draw_boost": 0.99, "aggio": 0.94},
+    "Conference League": {"base_h": 1.50, "base_a": 1.16, "draw_boost": 0.98, "aggio": 0.94},
+    "Liga Portugal": {"base_h": 1.46, "base_a": 1.14, "draw_boost": 1.00, "aggio": 0.94},
+    "Eredivisie": {"base_h": 1.68, "base_a": 1.36, "draw_boost": 0.92, "aggio": 0.94},
+    "Brasileirão": {"base_h": 1.45, "base_a": 1.06, "draw_boost": 1.04, "aggio": 0.94},
+    "Primera División": {"base_h": 1.36, "base_a": 0.98, "draw_boost": 1.07, "aggio": 0.94},
+    "MLS": {"base_h": 1.58, "base_a": 1.22, "draw_boost": 0.96, "aggio": 0.94},
+    "Saudi Pro League": {"base_h": 1.60, "base_a": 1.26, "draw_boost": 0.94, "aggio": 0.94},
+    "Altro Mondo": {"base_h": 1.42, "base_a": 1.15, "draw_boost": 1.00, "aggio": 0.94},
 }
 
 TUTTI_CAMPIONATI = [
@@ -303,14 +565,47 @@ def analizza_match(m: dict, n_sim: int = 30000, n_last: int = 5):
     }
 
 
+def _render_pills(items: list[tuple[str, str]], highlight_idx: int = 0) -> str:
+    pills = []
+    for idx, (label, val) in enumerate(items):
+        is_top = idx == highlight_idx
+        box_cls = "odd-pill-top" if is_top else "odd-pill"
+        val_cls = "odd-val-top" if is_top else "odd-val"
+        pills.append(
+            f'<div class="{box_cls}"><span class="odd-name">{label}</span><span class="{val_cls}">{val}</span></div>'
+        )
+    return f'<div class="pill-row">{"".join(pills)}</div>'
+
+
 def mostra_mercati_extra(dati: dict) -> None:
-    re_testo = " · ".join([f"**{sc}** ({pr:.1f}%)" for sc, pr in dati["top_risultati_esatti"]])
-    st.caption(
-        f"Over/Under -> Over 1.5: {dati['po15']*100:.1f}% · Over 2.5: {dati['po25']*100:.1f}% · "
-        f"Under 2.5: {dati['pu25']*100:.1f}% · Under 3.5: {dati['pu35']*100:.1f}%"
+    ou_items = [
+        ("Over 1.5", f"{dati['po15']*100:.1f}%"),
+        ("Over 2.5", f"{dati['po25']*100:.1f}%"),
+        ("Under 2.5", f"{dati['pu25']*100:.1f}%"),
+        ("Under 3.5", f"{dati['pu35']*100:.1f}%"),
+    ]
+    gg_items = [
+        ("Gol (GG)", f"{dati['p_gg']*100:.1f}%"),
+        ("No Gol (NG)", f"{dati['p_ng']*100:.1f}%"),
+    ]
+    re_items = [(sc, f"{pr:.1f}%") for sc, pr in dati["top_risultati_esatti"]]
+
+    col_ou, col_gg = st.columns([1.4, 1])
+    with col_ou:
+        st.markdown(
+            f'<div class="market-card"><div class="market-label">📊 Over / Under</div>{_render_pills(ou_items, highlight_idx=-1)}</div>',
+            unsafe_allow_html=True,
+        )
+    with col_gg:
+        best_gg = 0 if dati["p_gg"] >= dati["p_ng"] else 1
+        st.markdown(
+            f'<div class="market-card"><div class="market-label">🎯 Gol / No Gol</div>{_render_pills(gg_items, highlight_idx=best_gg)}</div>',
+            unsafe_allow_html=True,
+        )
+    st.markdown(
+        f'<div class="market-card"><div class="market-label">🏆 Risultati Esatti (Top 5)</div>{_render_pills(re_items, highlight_idx=0)}</div>',
+        unsafe_allow_html=True,
     )
-    st.caption(f"Gol / No Gol -> Gol (GG): {dati['p_gg']*100:.1f}% · No Gol (NG): {dati['p_ng']*100:.1f}%")
-    st.caption(f"Risultati esatti top -> {re_testo}")
 
 
 st.markdown("### 🔎 Cerca qualsiasi partita del mondo")
@@ -322,13 +617,13 @@ with rc2:
 with rc3:
     cerca_lega = st.selectbox("Campionato / Mondo", TUTTI_CAMPIONATI, key="c_lega")
 with rc4:
-    cerca_data = st.text_input("Data", value="2026-12-13", key="c_data")
+    cerca_data = st.text_input("Data", value=datetime.now().strftime("%Y-%m-%d"), key="c_data")
 
 if cerca_casa.strip() and cerca_trasf.strip():
     match_ricerca = {
         "id": 999999,
         "league": cerca_lega,
-        "date": cerca_data.strip() or "2026-12-13",
+        "date": cerca_data.strip() or datetime.now().strftime("%Y-%m-%d"),
         "home": cerca_casa.strip(),
         "away": cerca_trasf.strip(),
         "esito_reale": "",
@@ -360,7 +655,37 @@ if cerca_casa.strip() and cerca_trasf.strip():
             st.session_state.sel_id = nid
             st.rerun()
 
-filtro_testo = st.text_input("Filtra lista partite per squadra o lega", placeholder="Scrivi nome squadra o campionato...", key="filtro_txt").strip().lower()
+st.caption(f"Stato calendario: {st.session_state.get('stato_feed', '')}")
+
+f_col1, f_col2, f_col3, f_col4 = st.columns([2.2, 1, 1, 1.2])
+with f_col1:
+    filtro_testo = st.text_input("Filtra lista partite per squadra o lega", placeholder="Scrivi nome squadra o campionato...", key="filtro_txt").strip().lower()
+with f_col2:
+    st.write("")
+    if st.button("📅 Oggi", use_container_width=True, key="btn_oggi"):
+        d_oggi = datetime.now().strftime("%Y-%m-%d")
+        live_m, st_msg = scarica_partite_mondo_live(d_oggi, api_key_input)
+        st.session_state.matches = live_m if live_m else [dict(x) for x in TORNATE_VARIATE[st.session_state.tornata_idx]]
+        st.session_state.stato_feed = st_msg if live_m else f"Nessun match live per {d_oggi} — mostro tornata"
+        st.session_state.pop("sel_id", None)
+        st.rerun()
+with f_col3:
+    st.write("")
+    if st.button("⏭️ Domani", use_container_width=True, key="btn_domani"):
+        d_dom = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
+        live_m, st_msg = scarica_partite_mondo_live(d_dom, api_key_input)
+        st.session_state.matches = live_m if live_m else [dict(x) for x in TORNATE_VARIATE[st.session_state.tornata_idx]]
+        st.session_state.stato_feed = st_msg if live_m else f"Nessun match live per {d_dom} — mostro tornata"
+        st.session_state.pop("sel_id", None)
+        st.rerun()
+with f_col4:
+    st.write("")
+    if st.button("🎲 Nuova tornata partite", use_container_width=True, key="btn_nuova_tornata"):
+        st.session_state.tornata_idx = (st.session_state.tornata_idx + 1) % len(TORNATE_VARIATE)
+        st.session_state.matches = [dict(x) for x in TORNATE_VARIATE[st.session_state.tornata_idx]]
+        st.session_state.stato_feed = f"Tornata #{st.session_state.tornata_idx + 1} caricata"
+        st.session_state.pop("sel_id", None)
+        st.rerun()
 
 c1, c2 = st.columns([2.5, 1.5])
 with c1:
@@ -370,7 +695,7 @@ with c1:
         horizontal=True,
     )
 with c2:
-    soglia_target = st.slider("Soglia minima (%)", 50, 95, 75, 5)
+    soglia_target = st.slider("Soglia minima (%)", 50, 95, 65, 5)
     solo_soglia = st.checkbox("Solo >= soglia", value=False)
 
 partite_lega = [
@@ -396,12 +721,16 @@ for m in partite_lega:
     if solo_soglia and not ok:
         continue
     visibili.append((m, r))
+    top_re = f"{r['top_risultati_esatti'][0][0]} ({r['top_risultati_esatti'][0][1]:.1f}%)"
     righe.append({
         "Data": m["date"],
         "Lega": m["league"],
         "Partita": f"{m['home']} - {m['away']}",
         "Giocata": r["pick"],
         "Prob.": f"{prob_pct:.1f}%",
+        "Over 2.5": f"{r['po25']*100:.1f}%",
+        "Gol (GG)": f"{r['p_gg']*100:.1f}%",
+        "Top RE": top_re,
         "Quota Auto": f"{r['q_stimata']:.2f}",
         "xG": f"{r['lam_h']:.2f} - {r['lam_a']:.2f}",
         "Stato": "✅ OK" if ok else "⚠️ Bassa",
@@ -458,7 +787,7 @@ with st.expander("➕ Aggiungi partita (solo squadre e data, quote automatiche)"
         n_casa = st.text_input("Casa", value="Lazio", key="nc")
     with a3:
         n_trasf = st.text_input("Trasferta", value="Fiorentina", key="nt")
-    n_data = st.text_input("Data (YYYY-MM-DD)", value="2026-12-13", key="nd")
+    n_data = st.text_input("Data (YYYY-MM-DD)", value=datetime.now().strftime("%Y-%m-%d"), key="nd")
     if st.button("Aggiungi"):
         nid = max([x["id"] for x in st.session_state.matches], default=0) + 1
         st.session_state.matches.append({
