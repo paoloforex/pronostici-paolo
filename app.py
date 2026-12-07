@@ -12,88 +12,94 @@ st.markdown(
     """
     <style>
     .stApp {
-        background: linear-gradient(180deg, #09130f 0%, #0b0e14 48%, #07090d 100%);
-        color: #f3f6f9;
+        background: linear-gradient(180deg, #f4f7f5 0%, #eef2f6 100%);
+        color: #111827;
     }
     .book-banner {
-        background: linear-gradient(90deg, #0b3b24 0%, #12241b 55%, #1d1909 100%);
-        border: 1px solid rgba(34, 197, 94, 0.35);
-        border-left: 5px solid #22c55e;
+        background: linear-gradient(90deg, #0f5132 0%, #146c43 60%, #1e3a2f 100%);
         border-radius: 12px;
-        padding: 14px 18px;
-        margin-bottom: 14px;
+        padding: 16px 20px;
+        margin-bottom: 16px;
+        box-shadow: 0 4px 12px rgba(15, 81, 50, 0.15);
     }
     .book-title {
-        font-size: 1.55rem;
+        font-size: 1.6rem;
         font-weight: 800;
-        letter-spacing: 0.3px;
         color: #ffffff;
         margin: 0;
     }
     .book-sub {
-        color: #b7c4be;
-        font-size: 0.9rem;
+        color: #d1fae5;
+        font-size: 0.92rem;
         margin-top: 4px;
     }
     .market-card {
-        background: #121722;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
         border-radius: 12px;
-        padding: 12px 14px;
-        margin-bottom: 10px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     }
     .market-label {
-        font-size: 0.78rem;
+        font-size: 0.8rem;
         text-transform: uppercase;
-        letter-spacing: 0.7px;
-        color: #9aa7b8;
-        font-weight: 700;
-        margin-bottom: 8px;
+        letter-spacing: 0.6px;
+        color: #374151;
+        font-weight: 800;
+        margin-bottom: 10px;
     }
     .pill-row {
         display: flex;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 10px;
     }
     .odd-pill {
-        background: #1a2232;
-        border: 1px solid rgba(250, 204, 21, 0.28);
-        border-radius: 8px;
-        padding: 6px 10px;
-        min-width: 78px;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 8px 12px;
+        min-width: 88px;
         text-align: center;
     }
     .odd-pill-top {
-        background: rgba(34, 197, 94, 0.14);
-        border: 1px solid rgba(34, 197, 94, 0.55);
-        border-radius: 8px;
-        padding: 6px 10px;
-        min-width: 78px;
+        background: #dcfce7;
+        border: 2px solid #16a34a;
+        border-radius: 10px;
+        padding: 8px 12px;
+        min-width: 88px;
         text-align: center;
     }
     .odd-name {
         display: block;
-        font-size: 0.76rem;
-        color: #cbd5e1;
-        font-weight: 600;
+        font-size: 0.78rem;
+        color: #334155;
+        font-weight: 700;
     }
     .odd-val {
         display: block;
-        font-size: 0.95rem;
-        color: #facc15;
+        font-size: 1rem;
+        color: #0f172a;
         font-weight: 800;
+        margin-top: 2px;
     }
     .odd-val-top {
         display: block;
-        font-size: 0.95rem;
-        color: #4ade80;
-        font-weight: 800;
+        font-size: 1rem;
+        color: #15803d;
+        font-weight: 900;
+        margin-top: 2px;
     }
     div[data-testid="stMetric"] {
-        background-color: #121722;
-        border: 1px solid rgba(34, 197, 94, 0.25);
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
         border-radius: 12px;
         padding: 12px 14px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    div[data-testid="stMetric"] label,
+    div[data-testid="stMetric"] div[data-testid="stMetricValue"] {
+        color: #111827 !important;
     }
     </style>
     """,
@@ -121,7 +127,7 @@ st.markdown(
     """
     <div class="book-banner">
         <div class="book-title">⚽ pronostici Paolo</div>
-        <div class="book-sub">Calcolo automatico di probabilità, quote stimate e giocate caute. Nessuna quota da inserire a mano.</div>
+        <div class="book-sub">Tutte le partite spuntano già in vista: clicca una partita per vedere 1/X/2, 1X/12/X2, Over/Under, Gol/No Gol e Risultati Esatti.</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -244,6 +250,8 @@ TORNATE_VARIATE = [
         {"id": 104, "league": "Premier League", "date": "2026-12-13", "home": "Wolves", "away": "Arsenal", "esito_reale": ""},
         {"id": 105, "league": "La Liga", "date": "2026-12-13", "home": "Atletico Madrid", "away": "Siviglia", "esito_reale": ""},
         {"id": 106, "league": "Bundesliga", "date": "2026-12-13", "home": "Bayer Leverkusen", "away": "Bayern Monaco", "esito_reale": ""},
+        {"id": 107, "league": "Ligue 1", "date": "2026-12-13", "home": "PSG", "away": "Marsiglia", "esito_reale": ""},
+        {"id": 108, "league": "Champions League", "date": "2026-12-12", "home": "Real Madrid", "away": "Inter", "esito_reale": ""},
     ],
     [
         {"id": 201, "league": "Serie A", "date": "2026-12-19", "home": "Juventus", "away": "Milan", "esito_reale": ""},
@@ -252,6 +260,8 @@ TORNATE_VARIATE = [
         {"id": 204, "league": "La Liga", "date": "2026-12-20", "home": "Barcellona", "away": "Real Madrid", "esito_reale": ""},
         {"id": 205, "league": "Bundesliga", "date": "2026-12-19", "home": "Wolfsburg", "away": "Bayern Monaco", "esito_reale": ""},
         {"id": 206, "league": "Ligue 1", "date": "2026-12-20", "home": "PSG", "away": "Marsiglia", "esito_reale": ""},
+        {"id": 207, "league": "Serie B", "date": "2026-12-19", "home": "Palermo", "away": "Bari", "esito_reale": ""},
+        {"id": 208, "league": "Brasileirão", "date": "2026-12-20", "home": "Flamengo", "away": "Palmeiras", "esito_reale": ""},
     ],
     [
         {"id": 301, "league": "Serie A", "date": "2026-12-26", "home": "Inter", "away": "Atalanta", "esito_reale": ""},
@@ -260,6 +270,8 @@ TORNATE_VARIATE = [
         {"id": 304, "league": "La Liga", "date": "2026-12-27", "home": "Valencia", "away": "Atletico Madrid", "esito_reale": ""},
         {"id": 305, "league": "Bundesliga", "date": "2026-12-27", "home": "Union Berlino", "away": "Bayer Leverkusen", "esito_reale": ""},
         {"id": 306, "league": "Ligue 1", "date": "2026-12-27", "home": "Lille", "away": "Nizza", "esito_reale": ""},
+        {"id": 307, "league": "Eredivisie", "date": "2026-12-27", "home": "Ajax", "away": "PSV", "esito_reale": ""},
+        {"id": 308, "league": "Primera División", "date": "2026-12-27", "home": "Boca Juniors", "away": "River Plate", "esito_reale": ""},
     ],
 ]
 
@@ -410,10 +422,8 @@ if "tornata_idx" not in st.session_state:
     st.session_state.tornata_idx = 0
 
 if "matches" not in st.session_state:
-    oggi_str = datetime.now().strftime("%Y-%m-%d")
-    live_init, stato_init = scarica_partite_mondo_live(oggi_str, api_key_input)
-    st.session_state.matches = live_init if live_init else [dict(x) for x in TORNATE_VARIATE[0]]
-    st.session_state.stato_feed = stato_init if live_init else "Tornate interne attive (puoi scaricare Oggi/Domani)"
+    st.session_state.matches = [dict(x) for x in TORNATE_VARIATE[0]]
+    st.session_state.stato_feed = "Tutte le partite spuntano già in vista (premi Oggi/Domani per live o Nuova tornata)"
 
 PARAMETRI_CAMPIONATO = {
     "Serie A": {"base_h": 1.38, "base_a": 1.12, "draw_boost": 1.05, "aggio": 0.94},
@@ -558,6 +568,9 @@ def analizza_match(m: dict, n_sim: int = 30000, n_last: int = 5):
         "qx_auto": quota_auto(px_adj, aggio),
         "q2_auto": quota_auto(p2_adj, aggio),
         "p_1x": p_1x, "p_x2": p_x2, "p_12": p_12,
+        "q_1x": quota_auto(p_1x, aggio),
+        "q_x2": quota_auto(p_x2, aggio),
+        "q_12": quota_auto(p_12, aggio),
         "po15": po15, "po25": po25, "pu25": pu25, "pu35": pu35,
         "p_gg": p_gg, "p_ng": p_ng,
         "top_risultati_esatti": top_risultati_esatti,
@@ -578,6 +591,16 @@ def _render_pills(items: list[tuple[str, str]], highlight_idx: int = 0) -> str:
 
 
 def mostra_mercati_extra(dati: dict) -> None:
+    uno_due_items = [
+        ("1 (Casa)", f"{dati['p1']*100:.1f}% · @{dati['q1_auto']:.2f}"),
+        ("X (Pareggio)", f"{dati['px']*100:.1f}% · @{dati['qx_auto']:.2f}"),
+        ("2 (Trasferta)", f"{dati['p2']*100:.1f}% · @{dati['q2_auto']:.2f}"),
+    ]
+    dc_items = [
+        ("1X", f"{dati['p_1x']*100:.1f}% · @{dati['q_1x']:.2f}"),
+        ("12", f"{dati['p_12']*100:.1f}% · @{dati['q_12']:.2f}"),
+        ("X2", f"{dati['p_x2']*100:.1f}% · @{dati['q_x2']:.2f}"),
+    ]
     ou_items = [
         ("Over 1.5", f"{dati['po15']*100:.1f}%"),
         ("Over 2.5", f"{dati['po25']*100:.1f}%"),
@@ -589,6 +612,21 @@ def mostra_mercati_extra(dati: dict) -> None:
         ("No Gol (NG)", f"{dati['p_ng']*100:.1f}%"),
     ]
     re_items = [(sc, f"{pr:.1f}%") for sc, pr in dati["top_risultati_esatti"]]
+
+    best_12 = 0 if dati["p1"] >= dati["p2"] else 2
+    best_dc = int(np.argmax([dati["p_1x"], dati["p_12"], dati["p_x2"]]))
+
+    col_12, col_dc = st.columns(2)
+    with col_12:
+        st.markdown(
+            f'<div class="market-card"><div class="market-label">⚡ 1 / X / 2 (1 o 2)</div>{_render_pills(uno_due_items, highlight_idx=best_12)}</div>',
+            unsafe_allow_html=True,
+        )
+    with col_dc:
+        st.markdown(
+            f'<div class="market-card"><div class="market-label">🛡️ Doppia Chance (1X / 12 / X2)</div>{_render_pills(dc_items, highlight_idx=best_dc)}</div>',
+            unsafe_allow_html=True,
+        )
 
     col_ou, col_gg = st.columns([1.4, 1])
     with col_ou:
@@ -608,113 +646,40 @@ def mostra_mercati_extra(dati: dict) -> None:
     )
 
 
-st.markdown("### 🔎 Cerca qualsiasi partita del mondo")
-rc1, rc2, rc3, rc4 = st.columns([2, 2, 2, 1.5])
-with rc1:
-    cerca_casa = st.text_input("Squadra Casa (qualsiasi squadra)", placeholder="Es. Flamengo, Porto, Boca...", key="c_casa")
-with rc2:
-    cerca_trasf = st.text_input("Squadra Trasferta (qualsiasi squadra)", placeholder="Es. River, Ajax, Al Hilal...", key="c_trasf")
-with rc3:
-    cerca_lega = st.selectbox("Campionato / Mondo", TUTTI_CAMPIONATI, key="c_lega")
-with rc4:
-    cerca_data = st.text_input("Data", value=datetime.now().strftime("%Y-%m-%d"), key="c_data")
+st.caption(f"Stato: {st.session_state.get('stato_feed', '')}")
 
-if cerca_casa.strip() and cerca_trasf.strip():
-    match_ricerca = {
-        "id": 999999,
-        "league": cerca_lega,
-        "date": cerca_data.strip() or datetime.now().strftime("%Y-%m-%d"),
-        "home": cerca_casa.strip(),
-        "away": cerca_trasf.strip(),
-        "esito_reale": "",
-    }
-    res_ricerca = analizza_match(match_ricerca, n_sim=n_simulazioni, n_last=n_ultime)
-    with st.container(border=True):
-        st.markdown(f"#### ⚡ Pronostico istantaneo: {match_ricerca['home']} vs {match_ricerca['away']} ({match_ricerca['league']})")
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Giocata", res_ricerca["pick"], f"{res_ricerca['prob']*100:.1f}%")
-        m2.metric("Quota Auto", f"{res_ricerca['q_stimata']:.2f}", "Calcolata dal modello")
-        m3.metric("1X / X2", f"{res_ricerca['p_1x']*100:.1f}% / {res_ricerca['p_x2']*100:.1f}%", f"12: {res_ricerca['p_12']*100:.1f}%")
-        m4.metric("Over 1.5 / Under 3.5", f"{res_ricerca['po15']*100:.1f}% / {res_ricerca['pu35']*100:.1f}%", f"xG {res_ricerca['lam_h']:.2f}-{res_ricerca['lam_a']:.2f}")
-        st.caption(
-            f"Quote stimate 1X2 -> 1: {res_ricerca['q1_auto']:.2f} ({res_ricerca['p1']*100:.1f}%) · "
-            f"X: {res_ricerca['qx_auto']:.2f} ({res_ricerca['px']*100:.1f}%) · "
-            f"2: {res_ricerca['q2_auto']:.2f} ({res_ricerca['p2']*100:.1f}%)"
-        )
-        mostra_mercati_extra(res_ricerca)
-        if st.button("📌 Aggiungi questa partita alla lista sotto", key="btn_add_ricerca"):
-            nid = max([x["id"] for x in st.session_state.matches], default=0) + 1
-            st.session_state.matches.append({
-                "id": nid,
-                "league": match_ricerca["league"],
-                "date": match_ricerca["date"],
-                "home": match_ricerca["home"],
-                "away": match_ricerca["away"],
-                "esito_reale": "",
-            })
-            st.session_state.sel_id = nid
-            st.rerun()
-
-st.caption(f"Stato calendario: {st.session_state.get('stato_feed', '')}")
-
-f_col1, f_col2, f_col3, f_col4 = st.columns([2.2, 1, 1, 1.2])
+f_col1, f_col2, f_col3, f_col4 = st.columns([1, 1, 1.2, 1.2])
 with f_col1:
-    filtro_testo = st.text_input("Filtra lista partite per squadra o lega", placeholder="Scrivi nome squadra o campionato...", key="filtro_txt").strip().lower()
-with f_col2:
-    st.write("")
     if st.button("📅 Oggi", use_container_width=True, key="btn_oggi"):
         d_oggi = datetime.now().strftime("%Y-%m-%d")
         live_m, st_msg = scarica_partite_mondo_live(d_oggi, api_key_input)
         st.session_state.matches = live_m if live_m else [dict(x) for x in TORNATE_VARIATE[st.session_state.tornata_idx]]
-        st.session_state.stato_feed = st_msg if live_m else f"Nessun match live per {d_oggi} — mostro tornata"
+        st.session_state.stato_feed = st_msg if live_m else f"Nessun match live per {d_oggi} — mostro tornata completa"
         st.session_state.pop("sel_id", None)
         st.rerun()
-with f_col3:
-    st.write("")
+with f_col2:
     if st.button("⏭️ Domani", use_container_width=True, key="btn_domani"):
         d_dom = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
         live_m, st_msg = scarica_partite_mondo_live(d_dom, api_key_input)
         st.session_state.matches = live_m if live_m else [dict(x) for x in TORNATE_VARIATE[st.session_state.tornata_idx]]
-        st.session_state.stato_feed = st_msg if live_m else f"Nessun match live per {d_dom} — mostro tornata"
+        st.session_state.stato_feed = st_msg if live_m else f"Nessun match live per {d_dom} — mostro tornata completa"
         st.session_state.pop("sel_id", None)
         st.rerun()
-with f_col4:
-    st.write("")
+with f_col3:
     if st.button("🎲 Nuova tornata partite", use_container_width=True, key="btn_nuova_tornata"):
         st.session_state.tornata_idx = (st.session_state.tornata_idx + 1) % len(TORNATE_VARIATE)
         st.session_state.matches = [dict(x) for x in TORNATE_VARIATE[st.session_state.tornata_idx]]
         st.session_state.stato_feed = f"Tornata #{st.session_state.tornata_idx + 1} caricata"
         st.session_state.pop("sel_id", None)
         st.rerun()
-
-c1, c2 = st.columns([2.5, 1.5])
-with c1:
-    lega_attiva = st.radio(
-        "Campionato",
-        ["Serie A", "Premier League", "La Liga", "Bundesliga", "Ligue 1", "Tutti"],
-        horizontal=True,
-    )
-with c2:
+with f_col4:
     soglia_target = st.slider("Soglia minima (%)", 50, 95, 65, 5)
-    solo_soglia = st.checkbox("Solo >= soglia", value=False)
 
-partite_lega = [
-    m for m in st.session_state.matches
-    if (lega_attiva == "Tutti" or m["league"] == lega_attiva)
-    and (
-        not filtro_testo
-        or filtro_testo in m["home"].lower()
-        or filtro_testo in m["away"].lower()
-        or filtro_testo in m["league"].lower()
-    )
-]
+solo_soglia = st.checkbox("Mostra solo partite con probabilità >= soglia", value=False)
 
-st.divider()
-st.markdown("### Tutte le partite (calcolo automatico)")
-
-righe = []
 visibili = []
-for m in partite_lega:
+righe = []
+for m in st.session_state.matches:
     r = analizza_match(m, n_sim=n_simulazioni, n_last=n_ultime)
     prob_pct = r["prob"] * 100
     ok = prob_pct >= soglia_target
@@ -728,6 +693,7 @@ for m in partite_lega:
         "Partita": f"{m['home']} - {m['away']}",
         "Giocata": r["pick"],
         "Prob.": f"{prob_pct:.1f}%",
+        "1 / 2": f"{r['p1']*100:.0f}% / {r['p2']*100:.0f}%",
         "Over 2.5": f"{r['po25']*100:.1f}%",
         "Gol (GG)": f"{r['p_gg']*100:.1f}%",
         "Top RE": top_re,
@@ -736,8 +702,11 @@ for m in partite_lega:
         "Stato": "✅ OK" if ok else "⚠️ Bassa",
     })
 
+st.divider()
+st.markdown("### 📋 Tutte le partite (clicca una partita qui sotto per aprire tutti i mercati)")
+
 if not visibili:
-    st.warning("Nessuna partita sopra soglia con questo filtro.")
+    st.warning("Nessuna partita sopra soglia: togli la spunta o abbassa la soglia.")
 else:
     st.dataframe(pd.DataFrame(righe), use_container_width=True, hide_index=True)
 
@@ -745,10 +714,10 @@ else:
     if "sel_id" not in st.session_state or st.session_state.sel_id not in ids_vis:
         st.session_state.sel_id = ids_vis[0]
 
-    cols = st.columns(min(3, len(visibili)))
+    cols = st.columns(min(4, len(visibili)))
     for i, (m, r) in enumerate(visibili):
         active = (st.session_state.sel_id == m["id"])
-        label = f"{'✅ ' if active else ''}{m['home']} - {m['away']} · {r['pick']}"
+        label = f"{'✅ ' if active else '⚽ '}{m['home']} - {m['away']} ({r['pick']})"
         if cols[i % len(cols)].button(label, key=f"b_{m['id']}", use_container_width=True):
             st.session_state.sel_id = m["id"]
             st.rerun()
@@ -756,11 +725,11 @@ else:
     m_sel, r_sel = next(x for x in visibili if x[0]["id"] == st.session_state.sel_id)
     st.divider()
     with st.container(border=True):
-        st.markdown(f"### {m_sel['home']} vs {m_sel['away']} ({m_sel['league']} · {m_sel['date']})")
+        st.markdown(f"### 🏟️ {m_sel['home']} vs {m_sel['away']} · {m_sel['league']} ({m_sel['date']})")
         k1, k2, k3, k4 = st.columns(4)
         k1.metric("Giocata", r_sel["pick"], f"{r_sel['prob']*100:.1f}%")
         k2.metric("Quota Auto", f"{r_sel['q_stimata']:.2f}", "Calcolata dal modello")
-        k3.metric("1X / X2", f"{r_sel['p_1x']*100:.1f}% / {r_sel['p_x2']*100:.1f}%", f"12: {r_sel['p_12']*100:.1f}%")
+        k3.metric("1 / 2", f"{r_sel['p1']*100:.1f}% / {r_sel['p2']*100:.1f}%", f"X: {r_sel['px']*100:.1f}%")
         k4.metric("Over 1.5 / Under 3.5", f"{r_sel['po15']*100:.1f}% / {r_sel['pu35']*100:.1f}%", f"xG {r_sel['lam_h']:.2f}-{r_sel['lam_a']:.2f}")
 
         st.caption(
@@ -779,7 +748,7 @@ else:
                 salva_esito_nel_csv(m_sel, es)
             st.rerun()
 
-with st.expander("➕ Aggiungi partita (solo squadre e data, quote automatiche)"):
+with st.expander("➕ Aggiungi una partita al volo"):
     a1, a2, a3 = st.columns(3)
     with a1:
         n_lega = st.selectbox("Campionato", TUTTI_CAMPIONATI, key="nl")
